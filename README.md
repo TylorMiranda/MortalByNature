@@ -2,7 +2,7 @@
 
 SKSE plugin that lets child NPCs be harmed and die under ordinary game rules while they remain children in every other respect.
 
-**Status: 0.1.0, not yet compiled or tested in game.** See [docs/TESTING.md](docs/TESTING.md).
+**Status: 0.1.0, compiles with MSVC, not yet tested in game.** See [docs/TESTING.md](docs/TESTING.md).
 
 ## What it does
 

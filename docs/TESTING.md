@@ -8,7 +8,7 @@ Nothing here has been run in game yet. Do not mark a row as passed without a log
 |---|---|
 | Native tests: site search, function bounds, vtable identification, INI parser, shipped INI | Pass |
 | Plugin source type-checked against CommonLibSSE-NG 22.3.0 headers with clang | No errors in plugin files. The headers themselves report layout errors under a non-MSVC compiler, so this does not replace a real build |
-| MSVC build | Not run |
+| MSVC build on GitHub Actions, commit eddd590 | Pass |
 
 ## Runtime matrix
 
