@@ -1,0 +1,70 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Core tests
+        run: |
+          g++ -std=c++23 -Wall -Wextra -Werror -fsanitize=address,undefined tests/test_core.cpp -o test_core
+          ./test_core
+
+  build:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: latest
+
+      - uses: actions/cache@v4
+        with:
+          path: C:\Users\runneradmin\AppData\Local\.xmake\packages
+          key: xmake-${{ runner.os }}-${{ hashFiles('xmake.lua', 'lib/commonlibsse-ng/xmake.lua') }}
+
+      - name: Configure
+        run: xmake config -y -m releasedbg --skyrim_se=y --skyrim_ae=y --skyrim_vr=y
+
+      - name: Build
+        run: xmake build -y -v MortalByNature
+
+      - name: Package for MO2 and Vortex
+        shell: pwsh
+        run: |
+          $out = "package/SKSE/Plugins"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          $dll = Get-ChildItem -Recurse build -Filter MortalByNature.dll | Select-Object -First 1
+          if (-not $dll) { throw "MortalByNature.dll was not built" }
+          Copy-Item $dll.FullName $out
+          Copy-Item dist/SKSE/Plugins/MortalByNature.ini $out
+          Compress-Archive -Path package/* -DestinationPath MortalByNature.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MortalByNature
+          path: |
+            MortalByNature.zip
+            build/**/MortalByNature.pdb
+
+      - uses: softprops/action-gh-release@v2
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          tag_name: latest
+          name: Mortal by Nature (latest build)
+          body: "Automatic build from ${{ github.sha }}. Install MortalByNature.zip with MO2 or Vortex."
+          prerelease: true
+          files: MortalByNature.zip
