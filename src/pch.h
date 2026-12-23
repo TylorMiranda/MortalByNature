@@ -15,4 +15,9 @@
 #include <unordered_map>
 #include <vector>
 
+// The Windows headers define ERROR as a macro, which breaks REX::ERROR.
+#ifdef ERROR
+#	undef ERROR
+#endif
+
 using namespace std::literals;
